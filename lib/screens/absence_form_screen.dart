@@ -302,9 +302,20 @@ class _AbsenceFormScreenState extends State<AbsenceFormScreen> {
   }
 
   Widget _buildAbsencesList() {
+    // Calcul du total
+    int totalGlobal = absencesEtudiant.fold(0, (sum, a) => sum + a.nha);
+
+    int totalMatiere = 0;
+    if (selectedFilterMatiere != null) {
+      totalMatiere = absencesEtudiant
+          .where((a) => a.codMat == selectedFilterMatiere!['codMat'])
+          .fold(0, (sum, a) => sum + a.nha);
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Titre
         Text(
           'Historique des absences (${filteredAbsences.length})',
           style: TextStyle(
@@ -312,10 +323,21 @@ class _AbsenceFormScreenState extends State<AbsenceFormScreen> {
         ),
         const SizedBox(height: 10),
 
-        // Dropdown pour le filtre par matière
+        // Dropdown filtre par matière
         _buildMatiereFilter(),
         const SizedBox(height: 10),
 
+        // Affichage du total
+        Text(
+          selectedFilterMatiere == null
+              ? 'Total absences (heures) : $totalGlobal'
+              : 'Total absences pour ${selectedFilterMatiere!['intMat']} : $totalMatiere',
+          style: TextStyle(
+              fontSize: 16, fontWeight: FontWeight.bold, color: primaryColor),
+        ),
+        const SizedBox(height: 10),
+
+        // Liste des absences
         isAbsencesLoading
             ? Center(child: CircularProgressIndicator(color: primaryColor))
             : filteredAbsences.isEmpty
@@ -331,7 +353,7 @@ class _AbsenceFormScreenState extends State<AbsenceFormScreen> {
                     itemBuilder: (context, index) {
                       final a = filteredAbsences[index];
 
-                      // Recherche le nom de la matière pour l'affichage
+                      // Nom de la matière
                       final matiereNom = matieres.firstWhere(
                           (m) => m['codMat'] == a.codMat,
                           orElse: () =>
@@ -352,9 +374,7 @@ class _AbsenceFormScreenState extends State<AbsenceFormScreen> {
                             '$matiereNom',
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          subtitle: Text(
-                            'Date: ${a.dateA}',
-                          ),
+                          subtitle: Text('Date: ${a.dateA}'),
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline,
                                 color: Colors.red),
